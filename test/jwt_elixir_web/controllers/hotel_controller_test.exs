@@ -27,6 +27,13 @@ defmodule JwtElixirWeb.HotelControllerTest do
       assert %{"errors" => %{"page_size" => ["must be less than or equal to 100"]}} =
                problem_response(conn, 422)
     end
+
+    test "answers 422, not 500, for a page number too large for the database", %{conn: conn} do
+      conn = get(conn, ~p"/api/v1/hotels?page=99999999999999999999")
+
+      assert %{"errors" => %{"page" => ["must be less than or equal to 1000000"]}} =
+               problem_response(conn, 422)
+    end
   end
 
   describe "POST /api/v1/hotels" do

@@ -19,8 +19,10 @@ mix test
 mix check
 ```
 
-runs everything CI runs: compilation with warnings as errors, formatting,
-Credo, Sobelow, dependency audits and the tests with coverage. If you changed
+runs the main CI checks: compilation with warnings as errors, formatting,
+Credo, Sobelow, the dependency audit and the tests with coverage. CI also runs
+Dialyzer (`mix dialyzer`), the docs build and an end to end test of the Docker
+image (`docker compose up --build --wait && ./scripts/demo.sh`). If you changed
 an `operation` spec, also run `mix openapi.export` and commit
 `docs/openapi.json`.
 

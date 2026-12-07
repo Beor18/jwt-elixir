@@ -12,6 +12,8 @@ defmodule JwtElixir.PaginationTest do
   test "rejects values out of range or not numeric" do
     for params <- [
           %{"page" => "0"},
+          %{"page" => "1000001"},
+          %{"page" => "99999999999999999999"},
           %{"page_size" => "0"},
           %{"page_size" => "101"},
           %{"page" => "x"}

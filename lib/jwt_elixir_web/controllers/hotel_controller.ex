@@ -23,7 +23,10 @@ defmodule JwtElixirWeb.HotelController do
     summary: "List hotels",
     description: "Newest first, paginated.",
     parameters: [
-      page: [in: :query, schema: %Schema{type: :integer, minimum: 1, default: 1}],
+      page: [
+        in: :query,
+        schema: %Schema{type: :integer, minimum: 1, maximum: Pagination.max_page(), default: 1}
+      ],
       page_size: [
         in: :query,
         schema: %Schema{

@@ -58,8 +58,9 @@ if config_env() == :prod do
   secret_key_base = fetch_secret!.("SECRET_KEY_BASE", "Generate one with: mix phx.gen.secret")
 
   # Signs access tokens (HS512). Keep it different from SECRET_KEY_BASE so
-  # either one can be rotated on its own. Rotating it logs out every client
-  # within one access token lifetime.
+  # either one can be rotated on its own. Rotating it invalidates every access
+  # token at once; clients recover through /auth/refresh, because refresh
+  # tokens are opaque and do not depend on this secret.
   config :jwt_elixir, JwtElixir.Guardian,
     secret_key: fetch_secret!.("JWT_SECRET", "Generate one with: mix phx.gen.secret")
 

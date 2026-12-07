@@ -160,7 +160,7 @@ mix setup                 # deps, database and migrations
 mix phx.server            # http://localhost:4000
 ```
 
-Run the tests with `mix test`, or everything CI checks with `mix check`.
+Run the tests with `mix test`, or the main CI checks with `mix check`.
 
 ## Configuration
 
@@ -172,7 +172,7 @@ variables are read by [`config/runtime.exs`](config/runtime.exs) (see also
 |---|---|---|
 | `DATABASE_URL` | ✓ | `ecto://USER:PASS@HOST/DATABASE` |
 | `SECRET_KEY_BASE` | ✓ | 64+ characters, `mix phx.gen.secret` |
-| `JWT_SECRET` | ✓ | 64+ characters, different from `SECRET_KEY_BASE`. Rotating it logs everyone out within 15 minutes. |
+| `JWT_SECRET` | ✓ | 64+ characters, different from `SECRET_KEY_BASE`. Rotating it invalidates every access token at once; clients recover with `/auth/refresh`, sessions are kept. |
 | `PHX_HOST` | | Public host name (default `localhost`) |
 | `PORT` | | HTTP port (default `4000`) |
 | `CORS_ORIGINS` | | Comma separated browser origins, or `*` |
@@ -205,7 +205,7 @@ lib/
 
 ## Quality gates
 
-`mix check` runs the same steps as CI:
+`mix check` runs the main CI checks:
 
 | Step | Tool |
 |---|---|
@@ -233,7 +233,10 @@ docker run --init -p 4000:4000 --env-file .env jwt-elixir
 
 Behind a load balancer, the health check is `GET /api/health`. If the proxy
 terminates TLS, forward `x-forwarded-proto` (HTTPS is enforced in production)
-and make sure the rate limiter sees the client IP (see `JwtElixirWeb.Plugs.RateLimit`).
+and make sure the rate limiter sees the client IP: rewrite `conn.remote_ip` from
+`x-forwarded-for` with a trusted proxy list (for example with the
+[`remote_ip`](https://hexdocs.pm/remote_ip) package), otherwise every client
+shares one bucket. See `JwtElixirWeb.Plugs.RateLimit`.
 
 ## Upgrading from v1
 

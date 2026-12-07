@@ -160,7 +160,7 @@ mix setup                 # dependencias, base de datos y migraciones
 mix phx.server            # http://localhost:4000
 ```
 
-Corre los tests con `mix test`, o todo lo que revisa la CI con `mix check`.
+Corre los tests con `mix test`, o los controles principales de la CI con `mix check`.
 
 ## Configuración
 
@@ -172,7 +172,7 @@ Desarrollo y tests funcionan sin configurar nada. En producción,
 |---|---|---|
 | `DATABASE_URL` | ✓ | `ecto://USUARIO:CLAVE@HOST/BASE` |
 | `SECRET_KEY_BASE` | ✓ | 64 caracteres o más, `mix phx.gen.secret` |
-| `JWT_SECRET` | ✓ | 64 caracteres o más, distinto de `SECRET_KEY_BASE`. Si lo rotas, todos tienen que renovar su access token en menos de 15 minutos. |
+| `JWT_SECRET` | ✓ | 64 caracteres o más, distinto de `SECRET_KEY_BASE`. Si lo rotas, todos los access tokens dejan de valer al instante; los clientes se recuperan con `/auth/refresh` y las sesiones se mantienen. |
 | `PHX_HOST` | | Nombre de host público (por defecto `localhost`) |
 | `PORT` | | Puerto HTTP (por defecto `4000`) |
 | `CORS_ORIGINS` | | Orígenes del navegador separados por coma, o `*` |
@@ -205,7 +205,7 @@ lib/
 
 ## Controles de calidad
 
-`mix check` corre los mismos pasos que la CI:
+`mix check` corre los controles principales de la CI:
 
 | Paso | Herramienta |
 |---|---|
@@ -234,8 +234,11 @@ docker run --init -p 4000:4000 --env-file .env jwt-elixir
 
 Detrás de un balanceador, el health check es `GET /api/health`. Si el proxy
 termina TLS, reenvía `x-forwarded-proto` (en producción se exige HTTPS) y
-asegúrate de que el limitador vea la IP real del cliente (mira
-`JwtElixirWeb.Plugs.RateLimit`).
+asegúrate de que el limitador vea la IP real del cliente: reescribe
+`conn.remote_ip` a partir de `x-forwarded-for` con una lista de proxies de
+confianza (por ejemplo con el paquete [`remote_ip`](https://hexdocs.pm/remote_ip));
+si no, todos los clientes comparten el mismo límite. Mira
+`JwtElixirWeb.Plugs.RateLimit`.
 
 ## Migrar desde la v1
 

@@ -55,10 +55,11 @@ A full rewrite for Elixir 1.20, OTP 29 and Phoenix 1.8. Not compatible with
   secrets that remain in the git history were never valid anywhere else and
   must not be reused.
 
-## [1.0.0] - 2018-12-20
+## [1.0.0] - 2021-01-05
 
-The original tutorial: JWT login and registration with Guardian 1, a hotels
-CRUD, Elixir 1.7 and Phoenix 1.4. Available at tag `v1.0.0`.
+The original tutorial (2018 to 2021): JWT login and registration with
+Guardian 1, a hotels CRUD, Elixir 1.7 and Phoenix 1.4. Tag `v1.0.0` points to
+its last commit.
 
 [2.0.0]: https://github.com/Beor18/jwt-elixir/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Beor18/jwt-elixir/releases/tag/v1.0.0

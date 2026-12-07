@@ -7,9 +7,10 @@ anything under `JwtElixir.Accounts`, `JwtElixir.Guardian` or `JwtElixirWeb.AuthP
 ## Project rules
 
 - Code, comments and docs are in English.
-- Run `mix check` before you finish. It is exactly what CI runs: compile with
-  warnings as errors, format, Credo (strict), Sobelow, dependency audits and
-  the test suite with a 90% coverage threshold.
+- Run `mix check` before you finish. It runs the checks CI runs on every
+  push: compile with warnings as errors, format, Credo (strict), Sobelow,
+  dependency audit and the test suite with a 90% coverage threshold. CI also
+  runs `mix hex.audit`, `mix dialyzer`, `mix docs` and a Docker end to end job.
 - Contexts take a `%JwtElixir.Accounts.Scope{}` as first argument when they act
   on behalf of a user. Authorization lives in the context, not the controller.
 - Controller actions return `{:error, reason}` and let

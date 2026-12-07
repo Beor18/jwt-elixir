@@ -19,6 +19,9 @@ defmodule JwtElixir.Pagination do
 
   @default_page_size 20
   @max_page_size 100
+  # Keeps the SQL offset far below the bigint limit: a page past this point is
+  # a client error (422), not a database crash (500).
+  @max_page 1_000_000
 
   @type t :: %__MODULE__{page: pos_integer(), page_size: pos_integer()}
 
@@ -45,13 +48,17 @@ defmodule JwtElixir.Pagination do
   @spec max_page_size() :: pos_integer()
   def max_page_size, do: @max_page_size
 
+  @doc "Highest page number a client may ask for."
+  @spec max_page() :: pos_integer()
+  def max_page, do: @max_page
+
   @doc "Builds pagination from query params, validating both values."
   @spec new(map()) :: {:ok, t()} | {:error, Ecto.Changeset.t()}
   def new(params) do
     %__MODULE__{}
     |> cast(params, [:page, :page_size])
     |> validate_required([:page, :page_size])
-    |> validate_number(:page, greater_than_or_equal_to: 1)
+    |> validate_number(:page, greater_than_or_equal_to: 1, less_than_or_equal_to: @max_page)
     |> validate_number(:page_size,
       greater_than_or_equal_to: 1,
       less_than_or_equal_to: @max_page_size
