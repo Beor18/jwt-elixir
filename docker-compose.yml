@@ -1,31 +1,47 @@
-version: '3.1'
+# Local development and a one-command demo.
+#
+#   docker compose up --build    # database + API on http://localhost:4000
+#   docker compose up -d db      # only the database, to run `mix phx.server`
+#
+# The secrets below are for your machine only. Never deploy them: set real
+# values (mix phx.gen.secret) through your platform's secret manager.
+
+name: jwt-elixir
 
 services:
-  postgres:
-    container_name: elixir-postgres
-    image: postgres
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: jwt_elixir
     ports:
-      - '5432:5432'
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - "pgdata:/var/lib/postgresql/data"
-    environment:
-      POSTGRES_USER: stackly
-      POSTGRES_PASSWORD: elixirdb
-    logging:
-      driver: none
+      # Since PostgreSQL 18 the image keeps its data under /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jwt_elixir"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
-  pg_admin:
-    image: dpage/pgadmin4:latest
-    container_name: pgadmin4
-    ports:
-      - "15432:80"
-    environment:
-      - GUNICORN_THREADS=1
-      - PGADMIN_DEFAULT_EMAIL=test@test.com
-      - PGADMIN_DEFAULT_PASSWORD=test
+  api:
+    build: .
+    image: jwt-elixir:local
+    init: true
     depends_on:
-      - postgres
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ecto://postgres:postgres@db/jwt_elixir
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-local-only-secret-key-base-0123456789abcdefghijklmnopqrstuvwxyzABCDEF}
+      JWT_SECRET: ${JWT_SECRET:-local-only-jwt-secret-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ}
+      PHX_HOST: localhost
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "${PORT:-4000}:4000"
+    command: ["/bin/sh", "-c", "/app/bin/migrate && exec /app/bin/server"]
 
 volumes:
   pgdata:
-     external: true
